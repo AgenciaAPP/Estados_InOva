@@ -3,7 +3,7 @@ import { Icon } from './Icon'
 
 export function Cabecera({ volver = false }: { volver?: boolean }) {
   return <header className="site-header"><div className="wrap header-row">
-    <div className="brand"><img src="/marca.svg" alt=""/><span>In-Ova</span></div>
+    <div className="brand"><img src="/logo-app-2026.png" alt="Agencia APP"/><span>In-Ova</span></div>
     <span className="portal">Portal de consultas</span>
     {volver && <a className="menu-link" href="#inicio">Volver al menú</a>}
   </div></header>

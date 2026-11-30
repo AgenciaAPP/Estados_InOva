@@ -48,7 +48,7 @@ function ConsultaIndividual() {
   }
   return <>
     <header className="site-header"><div className="wrap header-row">
-      <div className="brand"><img src="/marca.svg" alt=""/><span>In-Ova</span></div>
+      <div className="brand"><img src="/logo-app-2026.png" alt="Agencia APP"/><span>In-Ova</span></div>
       <span className="portal">Portal de contratistas</span>
       {fuentes && <span className="mode"><i/>{demo ? 'Modo demostración' : fuentes.informes === 'real' ? 'Estados de In-Ova' : 'Estados simulados'}</span>}
     </div></header>
