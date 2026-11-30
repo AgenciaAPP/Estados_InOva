@@ -6,7 +6,7 @@ Para desplegar la raíz en Vercel con el panel persistente, revisar las variable
 
 ## Ejecutar la aplicación
 
-Requiere Node.js 24 o posterior y npm. Ejecuta los comandos desde el directorio que contiene `package.json`.
+Requiere Node.js 24.x y npm. Ejecuta los comandos desde el directorio que contiene `package.json`.
 
 ```sh
 npm ci
