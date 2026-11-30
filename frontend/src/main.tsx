@@ -10,6 +10,7 @@ import { Inicio } from './components/Portal'
 import { Supervisor } from './components/Supervisor'
 import { consultarInformes, obtenerFuentes } from './services/consulta'
 import './style.css'
+import './style-institucional.css'
 
 function ConsultaIndividual() {
   const [valor, setValor] = useState('')
