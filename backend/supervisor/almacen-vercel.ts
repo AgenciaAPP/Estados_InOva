@@ -209,9 +209,13 @@ export class AlmacenSupervisorVercel implements AlmacenSupervisor {
 }
 
 export function crearAlmacenSupervisorVercel(env: NodeJS.ProcessEnv, enviar: typeof fetch = fetch) {
-  const url = env.UPSTASH_REDIS_REST_URL
-  const token = env.UPSTASH_REDIS_REST_TOKEN
-  if (!url || !token) throw new Error('Configura UPSTASH_REDIS_REST_URL y UPSTASH_REDIS_REST_TOKEN en Vercel.')
+  // La integración Upstash de Vercel publica KV_REST_API_*; se acepta como respaldo.
+  const completas = env.UPSTASH_REDIS_REST_URL && env.UPSTASH_REDIS_REST_TOKEN
+  const url = completas ? env.UPSTASH_REDIS_REST_URL : env.KV_REST_API_URL
+  const token = completas ? env.UPSTASH_REDIS_REST_TOKEN : env.KV_REST_API_TOKEN
+  if (!url || !token) {
+    throw new Error('Configura UPSTASH_REDIS_REST_URL y UPSTASH_REDIS_REST_TOKEN (o KV_REST_API_URL y KV_REST_API_TOKEN) en Vercel.')
+  }
   const project = env.VERCEL_PROJECT_ID || 'inova'
   const environment = env.VERCEL_ENV || 'preview'
   const deployment = environment === 'preview' ? env.VERCEL_URL || 'preview' : 'production'
