@@ -227,14 +227,15 @@ export function rutasSupervisorVercel(
     }
   })
 
-  const errorSeguro: ErrorRequestHandler = (error, _req, res, _next) => {
-    const cliente = error?.status === 400 || error?.status === 413
-    if (!res.headersSent) {
-      res.status(cliente ? error.status : 503).json({
-        mensaje: cliente ? 'Solicitud inválida.' : 'No se pudo atender el servicio de supervisión.',
-      })
-    }
+const errorSeguro: ErrorRequestHandler = (error, req, res, _next) => {
+  const cliente = error?.status === 400 || error?.status === 413
+  if (!cliente) console.error('Panel supervisor falló en', req.method, req.path, '-', error?.code ?? error?.name ?? 'error')
+  if (!res.headersSent) {
+    res.status(cliente ? error.status : 503).json({
+      mensaje: cliente ? 'Solicitud inválida.' : 'No se pudo atender el servicio de supervisión.',
+    })
   }
+}
   router.use(errorSeguro)
   return router
 }
