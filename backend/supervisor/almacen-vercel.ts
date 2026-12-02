@@ -99,7 +99,13 @@ function parsearSesion(valor: unknown): SesionVercel | null {
   if (!objeto(datos)) {
     throw new Error('El almacén devolvió una sesión inválida.')
   }
-  const { id, csrf, vence, lote } = datos
+  const { id, csrf, vence } = datos
+  const bruto = datos.lote ?? null
+  // El script Lua (cjson) convierte [] en {} y puede omitir null: se restablecen.
+  const filasBrutas = objeto(bruto) ? bruto.filas : undefined
+  const lote: unknown = objeto(bruto) && objeto(filasBrutas) && !Object.keys(filasBrutas).length
+    ? { ...bruto, filas: [] }
+    : bruto
   if (typeof id !== 'string' || typeof csrf !== 'string' || typeof vence !== 'number' ||
       !Number.isSafeInteger(vence) ||
       !(lote === null || validarLote(lote))) {
