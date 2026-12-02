@@ -32,9 +32,7 @@ export function rutasSupervisorVercel(
   almacen: AlmacenSupervisor,
 ) {
   if (!config.origen) throw new Error('SUPERVISOR_ORIGIN debe identificar el origen HTTPS del despliegue.')
-  if (config.alcance === 'general') {
-    throw new Error('El panel de Vercel requiere SUPERVISOR_SCOPE=pilot y contratos autorizados.')
-  }
+
   const router = express.Router()
   const opcionesCookie = { httpOnly: true, secure: true, sameSite: 'strict' as const, path: '/api/supervisor' }
   const vista = (sesion: SesionVercel) => ({
@@ -128,7 +126,7 @@ export function rutasSupervisorVercel(
     res.clearCookie(cookie, opcionesCookie).json(null)
   })
 
-  router.post('/consulta', async (_req, res) => {
+    router.post('/consulta', async (_req, res) => {
     const sesion = res.locals.sesion as SesionVercel
     if (config.autorizados?.length === 0) {
       res.status(409).json({ mensaje: 'Configura los contratos autorizados del piloto antes de consultar.' })
@@ -141,12 +139,16 @@ export function rutasSupervisorVercel(
     }
     try {
       const candidatos = await listar(config.autorizados)
-      if (candidatos.length > 10) {
-        res.status(409).json({ mensaje: 'El piloto supera el límite serverless de diez contratos candidatos.' })
-        return
-      }
       const lote = new Lote()
-      await lote.ejecutar(async () => candidatos, servicios, config)
+      if (config.alcance === 'general') {
+        lote.iniciar(candidatos.length)
+      } else {
+        if (candidatos.length > 10) {
+          res.status(409).json({ mensaje: 'El piloto supera el límite serverless de diez contratos candidatos.' })
+          return
+        }
+        await lote.ejecutar(async () => candidatos, servicios, config)
+      }
       if (!await almacen.guardarLote(sesion.id, lote.guardar())) {
         res.status(401).json({ mensaje: 'La sesión cambió o venció. Vuelve a ingresar.' })
         return
@@ -157,7 +159,7 @@ export function rutasSupervisorVercel(
     }
   })
 
-  router.get('/consulta', (req, res) => {
+  router.get('/consulta', async (req, res) => {
     const valor = req.query.pagina ?? '1'
     if (typeof valor !== 'string' || !/^[1-9]\d{0,8}$/.test(valor)) {
       res.status(400).json({ mensaje: 'Página inválida.' })
@@ -165,6 +167,20 @@ export function rutasSupervisorVercel(
     }
     const sesion = res.locals.sesion as SesionVercel
     const lote = sesion.lote && Lote.restaurar(sesion.lote)
+    if (lote && lote.estado === 'enCurso' && config.alcance === 'general') {
+      const turno = randomBytes(32).toString('hex')
+      if (await almacen.adquirirTrabajo(turno, 120)) {
+        try {
+          await lote.avanzar(listar, servicios, config, 45_000)
+          if (!await almacen.guardarLote(sesion.id, lote.guardar())) {
+            res.status(401).json({ mensaje: 'La sesión cambió o venció. Vuelve a ingresar.' })
+            return
+          }
+        } finally {
+          await almacen.liberarTrabajo(turno)
+        }
+      }
+    }
     res.json(lote?.pagina(Number(valor)) ?? null)
   })
 
