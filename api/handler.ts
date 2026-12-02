@@ -26,9 +26,6 @@ async function crearAplicacionVercel() {
   if (!panel.origen) {
     throw new Error('Configura SUPERVISOR_ORIGIN o confirma que VERCEL_URL esté disponible.')
   }
-  if (panel.alcance === 'general') {
-    throw new Error('El panel de Vercel requiere SUPERVISOR_SCOPE=pilot y contratos autorizados.')
-  }
   const hash = cargarHash(env)
   if (!hash) throw new Error('Configura SUPERVISOR_HASH en las variables privadas de Vercel.')
   const almacen = crearAlmacenSupervisorVercel(env)
