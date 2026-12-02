@@ -48,7 +48,7 @@ async function iniciar() {
     app.use('/api/supervisor', (_req, res) => { res.status(503).json({ mensaje: 'Panel de supervisión no disponible.' }) })
   }
   app.use(express.static(resolve('dist/client')))
-  const server = app.listen(config.port, '127.0.0.1', (error?: Error) => {
+  const server = app.listen(config.port, process.env.HOST?.trim() || '127.0.0.1', (error?: Error) => {
     if (error) {
       console.error('No se pudo abrir el puerto local. Revisa PORT.')
       process.exitCode = 1
