@@ -33,10 +33,14 @@ export class Lote {
     lote.estado = guardado.estado
     lote.candidatos = guardado.candidatos
     lote.procesados = guardado.procesados
-    lote.incluidos = guardado.incluidos    
+    lote.incluidos = guardado.incluidos
     lote.filas = guardado.filas.map(fila => ({
       ...fila,
-      informes: { gestion: null, supervision: null, cobro: null, ...fila.informes },
+      informes: {
+        gestion: fila.informes?.gestion ?? null,
+        supervision: fila.informes?.supervision ?? null,
+        cobro: fila.informes?.cobro ?? null,
+      },
     }))
     return lote
   }
