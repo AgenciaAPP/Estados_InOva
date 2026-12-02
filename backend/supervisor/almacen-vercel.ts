@@ -147,11 +147,12 @@ export class AlmacenSupervisorVercel implements AlmacenSupervisor {
     })
     if (!respuesta.ok) {
       await respuesta.body?.cancel()
-      throw new Error('El almacén compartido del supervisor no está disponible.')
+      throw new Error('El almacén compartido del supervisor no está disponible (HTTP ' + respuesta.status + ').')
     }
     const cuerpo: unknown = await respuesta.json()
     if (!objeto(cuerpo) || 'error' in cuerpo) {
-      throw new Error('El almacén compartido del supervisor rechazó la operación.')
+      const detalle = objeto(cuerpo) && typeof cuerpo.error === 'string' ? ' ' + cuerpo.error.slice(0, 160) : ''
+      throw new Error('El almacén compartido del supervisor rechazó la operación.' + detalle)
     }
     return cuerpo.result
   }
