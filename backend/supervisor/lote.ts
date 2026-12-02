@@ -86,6 +86,43 @@ export class Lote {
       this.estado = 'fallida'
     }
   }
+    iniciar(candidatos: number) {
+    this.candidatos = candidatos
+  }
+
+  async avanzar(listar: ListarActivos, servicios: Servicios, config: ConfigPanel, presupuestoMs: number) {
+    const limite = Date.now() + presupuestoMs
+    try {
+      const contratos = await listar(config.autorizados)
+      this.candidatos = contratos.length
+      let siguiente = this.procesados
+      let siguienteEnOrden = siguiente
+      const pendientes = new Map<number, FilaPanel | null>()
+      const procesar = async () => {
+        while (!this.cancelado && siguiente < contratos.length && Date.now() < limite) {
+          const indice = siguiente++
+          const contrato = contratos[indice]
+          const informes = await consultarEstados(contrato.numeroContrato, servicios, 'supervisor')
+          if (this.cancelado) return
+          const incluir = Object.values(informes).some(informe =>
+            informe !== null && !('aviso' in informe && informe.sinEstadoConfirmado))
+          pendientes.set(indice, incluir ? { ...contrato, informes } : null)
+          this.procesados++
+          if (incluir) this.incluidos++
+          while (pendientes.has(siguienteEnOrden)) {
+            const fila = pendientes.get(siguienteEnOrden)
+            if (fila) this.filas.push(fila)
+            pendientes.delete(siguienteEnOrden++)
+          }
+        }
+      }
+      const restantes = Math.max(0, contratos.length - siguiente)
+      await Promise.all(Array.from({ length: Math.min(config.concurrencia, restantes) }, procesar))
+      if (!this.cancelado && this.procesados >= contratos.length) this.estado = 'completa'
+    } catch {
+      this.estado = 'fallida'
+    }
+  }
 
   filasFiltradas(filtro?: FiltroPanel): readonly FilaPanel[] {
     const termino = filtro && this.estado === 'completa' ? normalizar(filtro.texto) : ''
